@@ -1,0 +1,7 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "村民议事客户端" },
+    { "name": "ability_desc", "value": "村民议事" },
+    { "name": "perm_media", "value": "发送图片、文件时需要读取相册" }
+  ]
+}

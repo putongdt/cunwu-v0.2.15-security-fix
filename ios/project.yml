@@ -1,0 +1,34 @@
+# XcodeGen 工程描述：安装 `brew install xcodegen`，在 ios/ 目录执行 `xcodegen generate` 得到 VillageApp.xcodeproj
+name: VillageApp
+options:
+  bundleIdPrefix: com.village
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  developmentLanguage: zh-Hans
+
+settings:
+  base:
+    MARKETING_VERSION: "0.2.15"
+    CURRENT_PROJECT_VERSION: "17"
+    SWIFT_VERSION: "5.9"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  VillageApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: VillageApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.village.cunwu
+        INFOPLIST_KEY_CFBundleDisplayName: 村民议事
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsArbitraryLoads: NO
+        INFOPLIST_KEY_NSCameraUsageDescription: 拍照片发到村里聊天时需要相机
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: 发送相册里的图片、文件时需要读取相册
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ENABLE_USER_SCRIPT_SANDBOXING: YES

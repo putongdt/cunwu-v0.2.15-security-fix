@@ -1,4 +1,6 @@
-# 村民议事 · v0.2.15 安全修复版（安卓 + 服务端）
+# 村民议事 · v0.2.15 安全修复版（安卓 + 鸿蒙 + iOS + 服务端）
+
+三端客户端（安卓 / 鸿蒙 / iOS）共用同一套服务端接口，完成度对照见 `PLATFORMS.md`。
 
 面向 3000 人以下自然村的村民自治协作平台。本仓库是 **v0.2.14 基线 + 安全审计修复**后的完整交付：安卓客户端源码与安装包、服务端源码与安装包、部署脚本、数据库脚本、说明文档。
 
@@ -20,6 +22,8 @@
 
 ```
 android/            安卓客户端源码（Kotlin + Jetpack Compose）
+harmony/            鸿蒙客户端源码（HarmonyOS NEXT / ArkTS，API 12，未编译）
+ios/                iOS 客户端源码（SwiftUI + XcodeGen，iOS 16+，未编译）
 server/             服务端源码（Spring Boot 3.3.5 + Kotlin 1.9.25）
 db/schema.sql       权威建表脚本（44 表 + 8 unique + 9 索引）
 deploy/             nginx.conf（含 TLS）/ docker-compose.yml / backup.sh / build.sh
@@ -70,11 +74,19 @@ gradle assembleRelease -Pdemo=false \
 # 混淆默认关闭，确认真机跑通后再加 -Pminify=true
 ```
 
-## 华为（鸿蒙）与苹果（iOS）版
+## 鸿蒙（HarmonyOS NEXT）与 iOS 版
 
-**本仓库不含华为、苹果版源码——这两端尚未开发。** 当前交付范围是"先定稿安卓，其他端随后"，所以只有安卓客户端与服务端。
+两个仓库都提供这两端源码，均为 **未编译验证** 的完整源码（交付环境无 DevEco Studio / macOS）：
 
-服务端是标准 REST + WebSocket，接口见 `docs/07`，任何一端实现同一套接口即可接入，无需改服务端。鸿蒙端可复用安卓的接口层（HTTP/WS 封装），iOS 需单独实现。
+| 端 | 目录 | 技术栈 | 编译方式 |
+|---|---|---|---|
+| 华为鸿蒙 | `harmony/` | ArkTS + Stage 模型，API 12，零三方依赖 | DevEco Studio 5.0 打开 `harmony/`，登录华为账号生成调试签名，`Build → Build Hap(s)` |
+| 苹果 iOS | `ios/` | SwiftUI，iOS 16+，零三方依赖 | `brew install xcodegen && cd ios && xcodegen generate`，再用 Xcode 打开 `VillageApp.xcodeproj` |
+
+两端实现的是「村民日常最小闭环」：注册/查审核状态/迁移码接管 → 村务提示条 → 公告议事列表与详情 → 协商表决 + 实名意见 + 免责声明 → 会话列表与文本聊天（被删消息显示原因）→ 我的言论限制（只读）。
+附件上传、语音按住说话、表格粘贴、农历节气、管理员入口**没有**做，这些由安卓端承担。
+
+说明文档：`docs/09-鸿蒙客户端源码说明.md`、`docs/10-iOS客户端源码说明.md`（含逐文件职责、编译步骤、上线前必改、已知缺口）。
 
 ## 文档
 
@@ -87,6 +99,8 @@ gradle assembleRelease -Pdemo=false \
 | `docs/05-源码审核说明.md` | 九条已定口径 + 端间差距 |
 | `docs/06-安卓客户端源码说明.md` | 模块图、编译、对接点 |
 | `docs/07-服务端源码与接口说明.md` | 启动、结构、鉴权、接口、表结构、配置 |
+| `docs/09-鸿蒙客户端源码说明.md` | 鸿蒙工程结构、逐文件职责、编译步骤、缺口 |
+| `docs/10-iOS客户端源码说明.md` | iOS 工程结构、逐文件职责、编译步骤、缺口 |
 | `docs/08-安全修复记录.md` | 本次审计逐条修复对照 + 未修项 + 实测记录 |
 
 ## 许可与数据
