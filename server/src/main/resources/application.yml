@@ -1,0 +1,63 @@
+server:
+  port: 8080
+  tomcat:
+    threads:
+      max: 150
+
+spring:
+  application:
+    name: village-server
+  datasource:
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:village}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: ${DB_USER:village}
+    password: ${DB_PASSWORD:village}
+    hikari:
+      maximum-pool-size: 15
+      minimum-idle: 2
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        jdbc.time_zone: Asia/Shanghai
+  servlet:
+    multipart:
+      # 单个文件硬上限：需求定稿 10MB（超出直接拒绝并回提示）
+      max-file-size: 10MB
+      max-request-size: 12MB
+  jackson:
+    default-property-inclusion: non_null
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+
+app:
+  storage-root: ${STORAGE_ROOT:/data/village/storage}
+  # 口径唯一来源：正式环境公共数据上限 10GB，到 5GB 提示导出（demo 档在 application-demo.yml 里降到 2GB/1.6GB）
+  data-limit-bytes: 10737418240
+  archive-trigger-bytes: 5368709120
+  # 单个聊天文件上限
+  max-file-mb: 10
+  # 群聊服务器缓存：村广播 90 天、其他群聊 30 天（单聊不落服务器）
+  cache-broadcast-days: 90
+  cache-chat-days: 30
+  # 设备令牌有效期（超期必须重新核验或迁移，不再是"写死在配置里但从不判断"）
+  token-ttl-days: 365
+  # 迁移码有效期（分钟）
+  migrate-code-ttl-minutes: 10
+  # 意见箱字数上限
+  idea-max-chars: 500
+  idea-comment-max-chars: 100
+  # 删除表决法定体：村两委 5 人 + 监委会主任共 6 人
+  delete-vote-required: 6
+  village-id: 1
+  # 允许的站点白名单（逗号分隔，正式部署写自己的域名；留空则只允许同源与本机）
+  cors-origins: ${CORS_ORIGINS:}
+  # 客户端配网用：探测不到公网地址时回退这里
+  public-base-url: ${PUBLIC_BASE_URL:http://127.0.0.1:8080}
+
+logging:
+  level:
+    root: INFO
+    com.village: DEBUG

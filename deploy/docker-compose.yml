@@ -1,0 +1,79 @@
+# 村民议事 · 单机部署（2核4G 即可）
+# 用法：docker compose up -d
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: vg-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpass2026}
+      MYSQL_DATABASE: village
+      MYSQL_USER: village
+      MYSQL_PASSWORD: ${DB_PASSWORD:-village}
+      TZ: Asia/Shanghai
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_0900_ai_ci
+      --max_connections=200
+      --innodb-buffer-pool-size=512M
+    volumes:
+      - ./data/mysql:/var/lib/mysql
+      - ../db/schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${DB_ROOT_PASSWORD:-rootpass2026}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  app:
+    image: eclipse-temurin:17-jre
+    container_name: vg-app
+    restart: always
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      # 生产口径：公共数据上限 10GB，到 5GB 提示导出
+      DATA_LIMIT_BYTES: "10737418240"
+      ARCHIVE_TRIGGER_BYTES: "5368709120"
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://your-domain.cn}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://your-domain.cn}
+      DB_HOST: mysql
+      DB_NAME: village
+      DB_USER: village
+      DB_PASSWORD: ${DB_PASSWORD:-village}
+      STORAGE_ROOT: /data/storage
+      TZ: Asia/Shanghai
+    volumes:
+      - ./app/village-server.jar:/app/app.jar:ro
+      - ./data/storage:/data/storage
+    command: ["java", "-Xms256m", "-Xmx1024m", "-jar", "/app/app.jar"]
+
+  nginx:
+    image: nginx:alpine
+    container_name: vg-nginx
+    restart: always
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./data/storage:/data/storage:ro
+      - ../pc/dist:/web/pc:ro
+      - ./certs:/etc/nginx/certs:ro
+
+  # 每日备份：mysqldump 到宿主机 data/backup，保留 7 天
+  backup:
+    image: mysql:8.0
+    container_name: vg-backup
+    restart: always
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MYSQL_PWD: ${DB_PASSWORD:-village}
+    volumes:
+      - ./data/backup:/backup
+      - ./backup.sh:/backup.sh:ro
+    entrypoint: ["/bin/sh", "/backup.sh"]

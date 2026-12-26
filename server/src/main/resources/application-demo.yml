@@ -1,0 +1,41 @@
+# 演示/审核模式：不依赖 MySQL、不依赖 Redis，一个 jar 直接起
+# 启动：java -jar village-server.jar --spring.profiles.active=demo
+# 浏览器打开 http://127.0.0.1:8080/api/public/server-info 可看到服务信息
+# 二维码：http://127.0.0.1:8080/api/public/server-qr.png
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:village;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+  h2:
+    console:
+      # 默认关闭：H2 控制台不鉴权，任何能访问端口的人都能改库
+      enabled: false
+      path: /h2
+
+app:
+  storage-root: ./storage
+  public-base-url: http://127.0.0.1:8080
+  village-id: 1
+  # 演示机磁盘小：沿用 2GB/1.6GB；正式环境用 application.yml 的 10GB/5GB
+  data-limit-bytes: 2147483648
+  archive-trigger-bytes: 1717986918
+  max-file-mb: 10
+  cors-origins: http://localhost:8080,http://127.0.0.1:8080
+
+logging:
+  level:
+    root: INFO
+    com.village: DEBUG
+    org.hibernate.SQL: WARN

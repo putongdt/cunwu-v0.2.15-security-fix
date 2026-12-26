@@ -1,0 +1,28 @@
+# 仅用于导出 MySQL 建表脚本：
+#   java -jar village-server.jar --spring.profiles.active=ddl
+# 生成结果写入 db/schema-generated.sql（不连 MySQL，用 H2 承载元数据、MySQL 方言出脚本）
+server:
+  port: 18099
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:ddl;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+      jakarta:
+        persistence:
+          schema-generation:
+            scripts:
+              action: create
+              create-target: db/schema-generated.sql
+
+logging:
+  level:
+    root: WARN
